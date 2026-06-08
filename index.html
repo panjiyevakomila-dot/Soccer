@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IELTS Reading Test - Playing Soccer</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        /* Main styles */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #ffffff;
+            overflow: hidden;
+            color: #333;
+            line-height: 1.6;
+        }
+        .test-wrapper {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+        .test-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        /* Header styles */
+        .header {
+            background-color: #fff;
+            border-bottom: 2px solid #e0e0e0;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+        .header__logo img {
+            height: 45px;
+            transition: transform 0.3s ease;
+        }
+        .header__logo img:hover {
+            transform: scale(1.05);
+        }
+        .header__timer {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #1976d2;
+            background-color: #e3f2fd;
+            padding: 10px 25px;
+            border-radius: 30px;
+            border: 2px solid #bbdefb;
+            transition: all 0.3s ease;
+        }
+        .header__timer:hover {
+            background-color: #bbdefb;
+        }
+        .header__icons {
+            display: flex;
+            gap: 20px;
+        }
+        .header__icon {
+            font-size: 1.4rem;
+            color: #757575;
+            cursor: pointer;
+            transition: color 0.3s ease;
+        }
+        .header__icon:hover {
+            color: #1976d2;
+        }
+        /* Settings Modal */
+        .settings-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.6);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .settings-content {
+            background-color: #fff;
+            width: 90%;
+            max-width: 500px;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            animation: slideIn 0.4s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(-50px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .settings-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: linear-gradient(to right, #2196f3, #1976d2);
+            color: #fff;
+        }
+        .settings-header h2 {
+            margin: 0;
+            font-size: 1.4rem;
+        }
+        .settings-close {
+            background: none;
+            border: none;
+            font-size: 2rem;
+            cursor: pointer;
+            color: #fff;
+            transition: color 0.3s ease;
+        }
+        .settings-close:hover {
+            color: #ffc107;
+        }
+        .settings-body {
+            padding: 25px;
+            background: #fafafa;
+        }
+        .settings-option {
+            display: flex;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #e0e0e0;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+        .settings-option:hover {
+            background: #e3f2fd;
+        }
+        .settings-option:last-child {
+            border-bottom: none;
+        }
+        .settings-option i {
+            margin-right: 15px;
+            width: 20px;
+            text-align: center;
+            color: #1976d2;
+        }
+        .settings-option span {
+            flex: 1;
+            font-size: 1.1rem;
+        }
+        .sectionRubric {
+            margin: 1.5em;
+            width: calc(100% - 3em);
+            border-radius: 10px;
+            padding: 1.5em;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+            position: relative;
+        }
+        .sectionRubric h2, .sectionRubric p {
+            margin: 0;
+        }
+        .sectionRubric h2 {
+            font-size: 1.3rem;
+            color: #1976d2;
+            margin-bottom: 0.5em;
+        }
+        /* Passage container */
+        .passage-container {
+            width: 45%;
+            height: 100%;
+            overflow-y: auto;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            border-right: 1px solid #e0e0e0;
+            position: relative;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        /* Questions container */
+        .questions-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 25px;
+            box-sizing: border-box;
+            background-color: #fafafa;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+        /* Highlight styles */
+        .highlight {
+            position: relative;
+            border-radius: 4px;
+            padding: 0 3px;
+            margin: 0 -3px;
+        }
+        .highlight.yellow { background-color: rgba(255, 235, 59, 0.5); }
+        .highlight.green { background-color: rgba(76, 175, 80, 0.5); }
+        .highlight.pink { background-color: rgba(233, 30, 99, 0.5); }
+        .highlight.blue { background-color: rgba(33, 150, 243, 0.5); }
+        .highlight-toolbar {
+            position: fixed;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            display: none;
+            z-index: 1000;
+            padding: 10px;
+            transform: translate(-50%, -100%);
+            margin-top: -10px;
+        }
+        .highlight-toolbar button {
+            background: none;
+            border: none;
+            width: 30px;
+            height: 30px;
+            cursor: pointer;
+            margin: 0 4px;
+            border-radius: 5px;
+            transition: background 0.2s ease;
+        }
+        .highlight-toolbar button:hover {
+            background: #f5f5f5;
+        }
+        .highlight-toolbar button.remove {
+            color: #f44336;
+        }
+        /* Divider styling */
+        .divider {
+            width: 12px;
+            background: #e0e0e0;
+            cursor: col-resize;
+            position: relative;
+        }
+        .divider-handle {
+            width: 5px;
+            height: 60px;
+            background: #757575;
+            border-radius: 4px;
+            position: absolute;
+            top: 50%;
+            left: 3.5px;
+            transform: translateY(-50%);
+        }
+        /* Question styling */
+        .question {
+            margin-bottom: 40px;
+            background: #fff;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        .question-rubric {
+            margin-bottom: 25px;
+            font-weight: 600;
+            color: #424242;
+        }
+        .question-rubric h3 {
+            color: #1976d2;
+            margin-top: 0;
+        }
+        .question-options {
+            list-style-type: none;
+            padding: 0;
+        }
+        .question-options li {
+            margin: 15px 0;
+            display: flex;
+            align-items: flex-start;
+        }
+        .question-options li input[type="checkbox"],
+        .question-options li input[type="radio"] {
+            margin-right: 15px;
+            margin-top: 2px;
+        }
+        /* Matching questions */
+        .matching-option {
+            display: flex;
+            align-items: center;
+            margin: 10px 0;
+        }
+        .matching-option select {
+            min-width: 70px;
+            padding: 10px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            margin-left: 15px;
+            font-size: 1rem;
+            background: #fff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        /* Summary completion styles */
+        .summary-completion-container {
+            margin-top: 25px;
+        }
+        .summary-text p {
+            line-height: 1.8;
+            font-size: 1.1rem;
+            margin: 15px 0;
+        }
+        .summary-input {
+            width: 140px;
+            padding: 10px;
+            border: 2px dashed #9e9e9e;
+            border-radius: 6px;
+            margin: 0 10px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            background-color: #f5f5f5;
+        }
+        .summary-input.correct {
+            border-color: #4caf50;
+            background-color: #e8f5e8;
+            border-style: solid;
+        }
+        .summary-input.incorrect {
+            border-color: #f44336;
+            background-color: #ffebee;
+            border-style: solid;
+        }
+        .summary-feedback {
+            display: inline-block;
+            margin-left: 15px;
+            font-size: 1rem;
+        }
+        .summary-feedback.correct {
+            color: #4caf50;
+        }
+        .summary-feedback.incorrect {
+            color: #f44336;
+        }
+        /* Footer styles */
+        .footer {
+            background: #fff;
+            border-top: 2px solid #e0e0e0;
+            padding: 15px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        .nav-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .footer__questionWrapper {
+            display: flex;
+            align-items: center;
+        }
+        .footer__questionNo {
+            background: none;
+            border: none;
+            padding: 10px 18px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #1976d2;
+            border-radius: 6px;
+            transition: background 0.3s ease;
+        }
+        .footer__questionNo:hover {
+            background: #e3f2fd;
+        }
+        .footer__subquestionWrapper {
+            display: flex;
+            flex-wrap: wrap;
+            margin-left: 15px;
+        }
+        .subQuestion {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid #e0e0e0;
+            background: #f5f5f5;
+            margin: 3px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #757575;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        .subQuestion.active {
+            background: #1976d2;
+            color: #fff;
+            border-color: #1976d2;
+        }
+        .subQuestion.attempted {
+            background: #42a5f5;
+            color: #fff;
+            border-color: #42a5f5;
+        }
+        .footer__deliverButton {
+            background: #1976d2;
+            color: #fff;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+        }
+        .footer__deliverButton:hover {
+            background: #1565c0;
+        }
+        .footer__deliverButton:disabled {
+            background: #bdbdbd;
+            cursor: not-allowed;
+        }
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+        /* Highlight color buttons */
+        .highlight-color {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            display: inline-block;
+            margin: 0 4px;
+            cursor: pointer;
+            border: 2px solid #e0e0e0;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .highlight-color:hover {
+            transform: scale(1.1);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        }
+        .highlight-color.yellow { background-color: #ffeb3b; }
+        .highlight-color.green { background-color: #4caf50; }
+        .highlight-color.pink { background-color: #e91e63; }
+        .highlight-color.blue { background-color: #2196f3; }
+        /* Submission modal styles */
+        .submission-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0,0,0,0.7);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        .submission-content {
+            background-color: #fff;
+            width: 90%;
+            max-width: 950px;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-height: 85vh;
+            overflow-y: auto;
+            animation: slideIn 0.4s ease-out;
+        }
+        .submission-content h2 {
+            margin-top: 0;
+            color: #1976d2;
+            border-bottom: 3px solid #e3f2fd;
+            padding-bottom: 15px;
+            font-size: 2rem;
+        }
+        .submission-content p {
+            margin-bottom: 30px;
+            color: #424242;
+            font-size: 1.2rem;
+        }
+        .answers-section {
+            margin-top: 30px;
+        }
+        .answers-section h3 {
+            color: #1976d2;
+            margin-bottom: 25px;
+            font-size: 1.5rem;
+        }
+        .answer-item {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border-left: 6px solid #e0e0e0;
+            background-color: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .answer-item.correct {
+            border-left-color: #4caf50;
+            background-color: #e8f5e8;
+        }
+        .answer-item.incorrect {
+            border-left-color: #f44336;
+            background-color: #ffebee;
+        }
+        .answer-text {
+            font-weight: 600;
+            flex: 1;
+        }
+        .correct-answer {
+            color: #4caf50;
+            margin-left: 15px;
+        }
+        .incorrect-answer {
+            color: #f44336;
+            margin-left: 15px;
+        }
+        .answer-status {
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+        .correct-status {
+            color: #4caf50;
+        }
+        .incorrect-status {
+            color: #f44336;
+        }
+        .submission-buttons {
+            margin-top: 35px;
+            text-align: right;
+            clear: both;
+        }
+        .submission-buttons button {
+            padding: 12px 25px;
+            margin-left: 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s ease;
+            border: none;
+        }
+        .submission-buttons .confirm {
+            background: #1976d2;
+            color: #fff;
+        }
+        .submission-buttons .confirm:hover {
+            background: #1565c0;
+        }
+        /* Disabled state */
+        input:disabled, select:disabled {
+            background-color: #f5f5f5;
+            cursor: not-allowed;
+        }
+        /* Score display styles */
+        .score-display {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 25px;
+            background: #e3f2fd;
+            border-radius: 12px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        .score-number {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #1976d2;
+            margin: 20px 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .score-total {
+            font-size: 1.7rem;
+            color: #757575;
+        }
+        .performance-rating {
+            font-size: 1.7rem;
+            font-weight: bold;
+            margin: 25px 0;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        .excellent {
+            color: #2e7d32;
+            background-color: #e8f5e8;
+        }
+        .very-good {
+            color: #388e3c;
+            background-color: #e8f5e8;
+        }
+        .good {
+            color: #689f38;
+            background-color: #f1f8e9;
+        }
+        .fair {
+            color: #f57c00;
+            background-color: #fff3e0;
+        }
+        .poor {
+            color: #d32f2f;
+            background-color: #ffebee;
+        }
+        /* IELTS Band Score */
+        .band-score {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #1976d2;
+            margin: 20px 0;
+        }
+        /* Time spent indicator */
+        .time-spent {
+            font-size: 1.2rem;
+            color: #757575;
+            margin-bottom: 25px;
+            text-align: center;
+            font-style: italic;
+        }
+        /* Dropdown answer display */
+        .dropdown-answer {
+            display: inline-block;
+            margin-left: 15px;
+            font-weight: normal;
+        }
+        .dropdown-answer.correct {
+            color: #4caf50;
+        }
+        .dropdown-answer.incorrect {
+            color: #f44336;
+        }
+        /* Answer comparison section */
+        .answer-comparison {
+            margin-top: 25px;
+            padding: 25px;
+            background-color: #f9f9f9;
+            border-radius: 12px;
+            display: none;
+        }
+        .answer-comparison h3 {
+            margin-top: 0;
+            color: #1976d2;
+        }
+        /* Correct/incorrect highlight */
+        .correct-highlight {
+            background-color: rgba(76, 175, 80, 0.4);
+            padding: 4px;
+            border-radius: 4px;
+        }
+        .incorrect-highlight {
+            background-color: rgba(244, 67, 54, 0.4);
+            padding: 4px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="test-wrapper">
+        <!-- Header with Timer -->
+        <header class="header">
+            <div class="header__logo">
+                <img src="https://d2snzxottmona5.cloudfront.net/releases/3.46.0/images/logo/ielts.svg" alt="IELTS Logo">
+            </div>
+            <div class="header__timer" id="testTimer">00:00</div>
+            <div class="header__icons">
+                <i class="fas fa-wifi header__icon"></i>
+                <i class="fas fa-bell header__icon"></i>
+                <i class="fas fa-cog header__icon" id="settingsButton"></i>
+            </div>
+        </header>
+        <!-- Settings Modal -->
+        <div class="settings-modal" id="settingsModal">
+            <div class="settings-content">
+                <div class="settings-header">
+                    <h2>Options</h2>
+                    <button class="settings-close" id="settingsClose">&times;</button>
+                </div>
+                <div class="settings-body">
+                    <div class="settings-option">
+                        <i class="fas fa-paper-plane"></i>
+                        <span>Go to submission page</span>
+                    </div>
+                    <div class="settings-option" id="contrastOption">
+                        <i class="fas fa-adjust"></i>
+                        <span>Contrast</span>
+                    </div>
+                    <div class="settings-option" id="textSizeOption">
+                        <i class="fas fa-search-plus"></i>
+                        <span>Text size</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="test-container">
+            <!-- Passage Section -->
+            <div class="passage-container" id="passage-container">
+                <!-- Section Rubric -->
+                <div class="sectionRubric" id="sectionRubric">
+                    <h2>Part 2</h2>
+                    <p>You should spend about 20 minutes on Questions 14-26, which are based on Reading Passage 2.</p>
+                </div>
+                <div class="highlight-toolbar" id="highlightToolbar">
+                    <button class="highlight-color yellow" data-color="yellow" title="Yellow highlight"></button>
+                    <button class="highlight-color green" data-color="green" title="Green highlight"></button>
+                    <button class="highlight-color pink" data-color="pink" title="Pink highlight"></button>
+                    <button class="highlight-color blue" data-color="blue" title="Blue highlight"></button>
+                    <button class="remove" title="Remove highlight"><i class="fas fa-times"></i></button>
+                </div>
+                <div id="passageContent">
+                    <h2 style="text-align: center; color: #1976d2;">Playing soccer</h2>
+                    <p style="text-align: center; font-style: italic; color: #757575;">There are many differences between playing soccer in the street and joining a youth team in an organized league in the USA</p>
+                    <p><strong>A</strong> Street soccer, as its name implies, is an informal variation of the sport, often played on the street, particularly in urban areas. There are many reasons for the widespread popularity of street soccer. Unlike youth soccer, its more formally organized counterpart, no large space is needed, and goal posts, corner markers, and marked lines, associated with the formal game, are typically absent, as are game officials or referees. Another attraction of street soccer is that it is played frequently and competitively, but does not necessarily require standard 11-a-side teams or fixed playing positions. Unlike in youth soccer, inexperienced street soccer players rarely learn from repetitive technical and tactical drills. Instead, they learn from their poor performance in competition, unconscious of the skills they are nonetheless developing, and without older adults or coaches present. Players learn without effort through playing the game, and soon attain an almost natural feeling for the sport.</p>
+                    <p><strong>B</strong> However, there are lots of cities in the world today where conditions are such that street soccer is no longer possible. Congested traffic now dominates where games were once played. Parks and open fields are used as hangouts for older teenagers with other interests. Add to this the requirement in many localities for official permits to use public spaces and the managed schedules that many young people have today, and spontaneous play of any kind is hard to imagine.</p>
+                    <p><strong>C</strong> In spite of all these obstacles, which are probably solvable in most instances, there is another sociological explanation of why in many places street soccer doesn't enjoy the same popularity it once did. In his book <em>How Soccer Explains the World</em>, US writer Franklin Foer observes: But for all the talk of freedom, the 1960s parenting style had a far less relaxed side too. Like the 1960s consumer movement which brought seat belts and airbags to cars, the (youth) soccer movement felt like it could create a set of ... regulations that would protect both the child's body and mind from damage. Soccer leagues like the one I played in as a child handed out 'participation' prizes to every player, no matter how few games his (or her) team won.... Where most of the world accepts the practice of using your head to hit the ball as an essential element of the game, some (youth) soccer parents have worried over the potential for injury to the brain. An entire industry grew up to manufacture protective headgear.... Even though very little medical evidence supports this fear, some youth leagues prohibited heading the ball altogether.</p>
+                    <p><strong>D</strong> A growing body of people don't believe street soccer involves a legitimate educational method. They argue that children need to be taught by experts. Youth soccer instruction now begins with four-year-olds, so that they will have an advantage as six-year-olds. This need to get ahead brings with it a fear of falling behind that only expert instruction can prevent. This type of instruction leaves no room for the trial and error approach of street soccer.</p>
+                    <p><strong>E</strong> One of the basic ideas of street soccer is that young players are assigned a particular role by a better player and are expected to play for the good of the team. Such an assignment runs counter to the idea of youth soccer that every child needs to learn every position and will benefit from doing so. In street soccer, you fill the role that you are best suited to at a particular time. While this role assignment can change from game to game, the purpose is always the same: to get the best out of each individual at any given moment.</p>
+                    <p><strong>F</strong> In street soccer, children have to learn patience, to wait their turn, to realize that they are not entitled to make decisions, or even be listened to simply because they show up. Positions of responsibility are earned through competition within the team. Younger players in street soccer must wait to attain those positions. In youth soccer, however, with its overly democratic values, youngsters are guaranteed their time in the spotlight. Whether it's their turn to be captain, to play a central position or to take a crucial shot, youth soccer players come to believe that hard work and patience aren't really necessary.</p>
+                    <p><strong>G</strong> Not only does every youth soccer player get a chance, it is assumed that each individual has played well. 'Everyone's a winner; no one's a loser' is a guiding principle of youth soccer. This ensures each individual goes away positive about themselves. No one can leave a game or a practice feeling bad. But, if there really are no losers, then why try at all? Since giving less than your best receives the same reward as giving your best why go to any extra effort? In street soccer, every game results in a winner and a loser and everyone knows who is who. Losing a game is a common experience and players learn early on how to handle this. As a result, unlike most youth soccer players, they acquire resilience.</p>
+                    <p>A further difference between these two strands of soccer is that in street soccer a formal record is not kept. You can lose one day and win the next. The results are only temporary and are forgotten within minutes of the end of the match. But in organized youth soccer, the position each person plays and the results are formally noted and maintained throughout a season.</p>
+                </div>
+            </div>
+            <!-- Draggable Divider -->
+            <div class="divider" id="divider">
+                <div class="divider-handle"></div>
+            </div>
+            <!-- Questions Section -->
+            <div class="questions-container" id="questions-container">
+                <!-- Questions 14-19 - Matching Information to Sections -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 14-19</h3>
+                        <p>Reading Passage 2 has seven sections, <strong>A-G</strong>.</p>
+                        <p>Which section contains the following information?</p>
+                        <p>Write the correct letter, <strong>A-G</strong>, in boxes <strong>14-19</strong> on your answer sheet.</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="question-item">
+                            <p><span class="question-number">14</span> a contrast between the ways young players gain experience of playing different positions</p>
+                            <div class="matching-option">
+                                <select name="q14" id="q14">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">15</span> examples outside sport of greater emphasis on individual safety</p>
+                            <div class="matching-option">
+                                <select name="q15" id="q15">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">16</span> a description of methods of selection for leadership on soccer teams</p>
+                            <div class="matching-option">
+                                <select name="q16" id="q16">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">17</span> details of urban changes that discourage street soccer</p>
+                            <div class="matching-option">
+                                <select name="q17" id="q17">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">18</span> a mention of the lesson that failure teaches street soccer players</p>
+                            <div class="matching-option">
+                                <select name="q18" id="q18">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="question-item">
+                            <p><span class="question-number">19</span> an explanation of why youth soccer emphasises the need for coaches</p>
+                            <div class="matching-option">
+                                <select name="q19" id="q19">
+                                    <option value="">--</option>
+                                    <option value="A">A</option>
+                                    <option value="B">B</option>
+                                    <option value="C">C</option>
+                                    <option value="D">D</option>
+                                    <option value="E">E</option>
+                                    <option value="F">F</option>
+                                    <option value="G">G</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- Questions 20-21 - Choose TWO Letters -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 20 and 21</h3>
+                        <p>Choose <strong>TWO</strong> letters, <strong>A-E</strong>.</p>
+                        <p>Write the correct letters in boxes <strong>20</strong> and <strong>21</strong> on your answer sheet.</p>
+                        <p>The list below gives some possible reasons for the popularity of street soccer.</p>
+                        <p>Which <strong>TWO</strong> of these reasons are mentioned by the writer of the text?</p>
+                    </div>
+                    <div class="question-content">
+                        <ul class="question-options">
+                            <li><input type="checkbox" name="q20_21" id="q20_A" value="A"><label for="q20_A">A Many famous soccer players got their start in street soccer.</label></li>
+                            <li><input type="checkbox" name="q20_21" id="q20_B" value="B"><label for="q20_B">B Young people can begin playing street soccer at a very early age.</label></li>
+                            <li><input type="checkbox" name="q20_21" id="q20_C" value="C"><label for="q20_C">C You do not need elaborate facilities to play street soccer.</label></li>
+                            <li><input type="checkbox" name="q20_21" id="q20_D" value="D"><label for="q20_D">D Inexperienced street soccer players are not criticised for mistakes.</label></li>
+                            <li><input type="checkbox" name="q20_21" id="q20_E" value="E"><label for="q20_E">E Street soccer teams can have varying numbers of players.</label></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Questions 22-23 - Choose TWO Letters -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 22 and 23</h3>
+                        <p>Choose <strong>TWO</strong> letters, <strong>A-E</strong>.</p>
+                        <p>Write the correct letters in boxes <strong>22</strong> and <strong>23</strong> on your answer sheet.</p>
+                        <p>The list below gives some possible results of the 1960s parenting style.</p>
+                        <p>Which <strong>TWO</strong> of these results are mentioned by Franklin Foer in the excerpt from <em>How Soccer Explains the World</em>?</p>
+                    </div>
+                    <div class="question-content">
+                        <ul class="question-options">
+                            <li><input type="checkbox" name="q22_23" id="q22_A" value="A"><label for="q22_A">A Participation in youth soccer became much more expensive.</label></li>
+                            <li><input type="checkbox" name="q22_23" id="q22_B" value="B"><label for="q22_B">B Some youth soccer leagues adopted more restrictive rules of play.</label></li>
+                            <li><input type="checkbox" name="q22_23" id="q22_C" value="C"><label for="q22_C">C Fewer young people joined youth soccer teams.</label></li>
+                            <li><input type="checkbox" name="q22_23" id="q22_D" value="D"><label for="q22_D">D Youth soccer players were sometimes rewarded for simply playing in games.</label></li>
+                            <li><input type="checkbox" name="q22_23" id="q22_E" value="E"><label for="q22_E">E Soccer equipment manufacturers directed advertising towards parents.</label></li>
+                        </ul>
+                    </div>
+                </div>
+                <!-- Questions 24-26 - Summary Completion -->
+                <div class="question">
+                    <div class="question-rubric">
+                        <h3>Questions 24-26</h3>
+                        <p>Complete the summary below.</p>
+                        <p>Choose <strong>ONE WORD ONLY</strong> from the passage for each answer.</p>
+                        <p>Write your answers in boxes <strong>24-26</strong> on your answer sheet.</p>
+                    </div>
+                    <div class="question-content">
+                        <div class="summary-completion-container">
+                            <div class="summary-text">
+                                <p>Winners and losers</p>
+                                <p>For youth soccer players, a key <span class="question-number">24</span> <input type="text" class="summary-input" id="q24" name="q24"> is that they should always come away from the game with a positive attitude. In this respect, regardless of the effort the players make, they get some kind of <span class="question-number">25</span> <input type="text" class="summary-input" id="q25" name="q25"> at the end of a game.</p>
+                                <p>In street soccer, however, players gain resilience because they have to learn to cope with failure. But the outcome of a match isn't remembered for long. In fact, no-one ever keeps a <span class="question-number">26</span> <input type="text" class="summary-input" id="q26" name="q26"> of the results of games.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- Footer -->
+        <footer class="footer">
+            <nav class="nav-row perScorableItem" aria-label="Questions">
+                <div class="footer__questionWrapper selected multiple" role="tablist">
+                    <button role="tab" class="footer__questionNo" data-sectionid="128121930" tabindex="-1">
+                        <span>
+                            <span aria-hidden="true" class="section-prefix">Part </span>
+                            <span class="sectionNr" aria-hidden="true">2</span>
+                        </span>
+                    </button>
+                    <div class="footer__subquestionWrapper">
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="14" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 14</span>
+                            <span aria-hidden="true">14</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="15" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 15</span>
+                            <span aria-hidden="true">15</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="16" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 16</span>
+                            <span aria-hidden="true">16</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="17" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 17</span>
+                            <span aria-hidden="true">17</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="18" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 18</span>
+                            <span aria-hidden="true">18</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="19" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 19</span>
+                            <span aria-hidden="true">19</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="20" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 20</span>
+                            <span aria-hidden="true">20</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="21" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 21</span>
+                            <span aria-hidden="true">21</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="22" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 22</span>
+                            <span aria-hidden="true">22</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="23" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 23</span>
+                            <span aria-hidden="true">23</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="24" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 24</span>
+                            <span aria-hidden="true">24</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="25" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 25</span>
+                            <span aria-hidden="true">25</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                        <button class="subQuestion" data-contentrevisionid="128121896" data-ordernumber="26" data-sectionid="128121930" tabindex="0">
+                            <span class="sr-only">Question 26</span>
+                            <span aria-hidden="true">26</span>
+                            <span class="sr-only">Not attempted</span>
+                        </button>
+                    </div>
+                </div>
+                <button id="deliver-button" aria-label="Review your answers" class="footer__deliverButton">
+                    <i class="fas fa-check"></i> Submit
+                </button>
+            </nav>
+        </footer>
+    </div>
+    <!-- Submission Modal -->
+    <div class="submission-modal" id="submissionModal">
+        <div class="submission-content">
+            <h2 id="submissionTitle">Test Results</h2>
+            <div class="score-display">
+                <div>Your Score:</div>
+                <div class="score-number" id="userScore">0</div>
+                <div class="score-total">out of <span id="totalQuestions">13</span></div>
+                <div class="band-score" id="bandScore">Band: 0.0</div>
+                <div class="performance-rating" id="performanceRating">Poor - Needs Improvement</div>
+            </div>
+            <div class="time-spent" id="timeSpent"></div>
+            <p id="submissionMessage">Here are your answers with the correct solutions:</p>
+            <div class="answers-section">
+                <h3>Your Answers:</h3>
+                <div id="answersList"></div>
+            </div>
+            <div class="submission-buttons">
+                <button class="confirm" id="closeSubmission">Close</button>
+            </div>
+        </div>
+    </div>
+    <!-- Answer Comparison Section -->
+    <div class="answer-comparison" id="answerComparison">
+        <h3>Answer Comparison</h3>
+        <p>Your answers are highlighted below. Correct answers are marked in <span class="correct-highlight">green</span>, incorrect answers in <span class="incorrect-highlight">red</span>.</p>
+    </div>
+    <script>
+        // Correct answers
+        const correctAnswers = {
+            14: "E",
+            15: "C",
+            16: "F",
+            17: "B",
+            18: "G",
+            19: "D",
+            20: "C", // One of the two
+            21: "E", // The other
+            22: "B",
+            23: "D",
+            24: "principle",
+            25: "reward",
+            26: "record"
+        };
+
+        // Multi-select correct for 20-21 and 22-23
+        const multiCorrect = {
+            'q20_21': ['C', 'E'],
+            'q22_23': ['B', 'D']
+        };
+
+        // Timer functionality - stopwatch
+        let totalSeconds = 0;
+        const timerElement = document.getElementById('testTimer');
+        let testSubmitted = false;
+        let userAnswers = {};
+        let startTime = new Date();
+        let resultsShown = false;
+
+        function updateTimer() {
+            if (testSubmitted) return;
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const formattedTime = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            timerElement.textContent = formattedTime;
+            totalSeconds++;
+        }
+
+        function disableAllInputs() {
+            document.querySelectorAll('input[type="text"], input[type="checkbox"], input[type="radio"], select').forEach(input => {
+                input.disabled = true;
+            });
+            document.getElementById('deliver-button').disabled = true;
+            document.removeEventListener('mouseup', handleTextSelection);
+        }
+
+        function showSubmissionModal(title, message) {
+            const modal = document.getElementById('submissionModal');
+            document.getElementById('submissionTitle').textContent = title;
+            document.getElementById('submissionMessage').textContent = message;
+
+            // Calculate time spent
+            const endTime = new Date();
+            const timeDiff = endTime - startTime;
+            const minutes = Math.floor(timeDiff / 60000);
+            const seconds = Math.floor((timeDiff % 60000) / 1000);
+            document.getElementById('timeSpent').textContent = `Time spent: ${minutes}m ${seconds}s`;
+
+            const answersList = document.getElementById('answersList');
+            answersList.innerHTML = '';
+            let score = 0;
+            userAnswers = {};
+
+            // Process Matching questions (14-19)
+            for (let i = 14; i <= 19; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = select.value || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer;
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctAnswer})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Process Multi-select 20-21
+            const selected20_21 = Array.from(document.querySelectorAll('input[name="q20_21"]:checked')).map(cb => cb.value);
+            userAnswers[20] = selected20_21.includes('C') ? 'C' : 'Not answered';
+            userAnswers[21] = selected20_21.includes('E') ? 'E' : 'Not answered';
+            const correct20_21 = multiCorrect['q20_21'];
+            const isCorrect20 = selected20_21.includes('C');
+            const isCorrect21 = selected20_21.includes('E');
+            if (isCorrect20) score++;
+            if (isCorrect21) score++;
+            // For display, treat as one item but score separately
+            const answerItem20 = document.createElement('div');
+            answerItem20.className = `answer-item ${isCorrect20 ? 'correct' : 'incorrect'}`;
+            answerItem20.innerHTML = `
+                <div class="answer-text">Question 20: ${isCorrect20 ? 'C' : 'Not answered'}</div>
+                <span class="${isCorrect20 ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: C)</span>
+                <span class="answer-status ${isCorrect20 ? 'correct-status' : 'incorrect-status'}">
+                    ${isCorrect20 ? '✓' : '✗'}
+                </span>
+            `;
+            answersList.appendChild(answerItem20);
+            const answerItem21 = document.createElement('div');
+            answerItem21.className = `answer-item ${isCorrect21 ? 'correct' : 'incorrect'}`;
+            answerItem21.innerHTML = `
+                <div class="answer-text">Question 21: ${isCorrect21 ? 'E' : 'Not answered'}</div>
+                <span class="${isCorrect21 ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: E)</span>
+                <span class="answer-status ${isCorrect21 ? 'correct-status' : 'incorrect-status'}">
+                    ${isCorrect21 ? '✓' : '✗'}
+                </span>
+            `;
+            answersList.appendChild(answerItem21);
+
+            // Process Multi-select 22-23
+            const selected22_23 = Array.from(document.querySelectorAll('input[name="q22_23"]:checked')).map(cb => cb.value);
+            userAnswers[22] = selected22_23.includes('B') ? 'B' : 'Not answered';
+            userAnswers[23] = selected22_23.includes('D') ? 'D' : 'Not answered';
+            const correct22_23 = multiCorrect['q22_23'];
+            const isCorrect22 = selected22_23.includes('B');
+            const isCorrect23 = selected22_23.includes('D');
+            if (isCorrect22) score++;
+            if (isCorrect23) score++;
+            const answerItem22 = document.createElement('div');
+            answerItem22.className = `answer-item ${isCorrect22 ? 'correct' : 'incorrect'}`;
+            answerItem22.innerHTML = `
+                <div class="answer-text">Question 22: ${isCorrect22 ? 'B' : 'Not answered'}</div>
+                <span class="${isCorrect22 ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: B)</span>
+                <span class="answer-status ${isCorrect22 ? 'correct-status' : 'incorrect-status'}">
+                    ${isCorrect22 ? '✓' : '✗'}
+                </span>
+            `;
+            answersList.appendChild(answerItem22);
+            const answerItem23 = document.createElement('div');
+            answerItem23.className = `answer-item ${isCorrect23 ? 'correct' : 'incorrect'}`;
+            answerItem23.innerHTML = `
+                <div class="answer-text">Question 23: ${isCorrect23 ? 'D' : 'Not answered'}</div>
+                <span class="${isCorrect23 ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: D)</span>
+                <span class="answer-status ${isCorrect23 ? 'correct-status' : 'incorrect-status'}">
+                    ${isCorrect23 ? '✓' : '✗'}
+                </span>
+            `;
+            answersList.appendChild(answerItem23);
+
+            // Process Summary Completion (24-26)
+            for (let i = 24; i <= 26; i++) {
+                const input = document.querySelector(`input[name="q${i}"]`);
+                const userAnswer = input.value.trim().toLowerCase() || 'Not answered';
+                userAnswers[i] = userAnswer;
+                const correctAnswer = correctAnswers[i];
+                const isCorrect = userAnswer === correctAnswer.toLowerCase();
+                if (isCorrect) score++;
+                const answerItem = document.createElement('div');
+                answerItem.className = `answer-item ${isCorrect ? 'correct' : 'incorrect'}`;
+                answerItem.innerHTML = `
+                    <div class="answer-text">Question ${i}: ${userAnswer}</div>
+                    <span class="${isCorrect ? 'correct-answer' : 'incorrect-answer'}">(Correct answer: ${correctAnswer})</span>
+                    <span class="answer-status ${isCorrect ? 'correct-status' : 'incorrect-status'}">
+                        ${isCorrect ? '✓' : '✗'}
+                    </span>
+                `;
+                answersList.appendChild(answerItem);
+            }
+
+            // Update score display
+            document.getElementById('userScore').textContent = score;
+            document.getElementById('totalQuestions').textContent = "13";
+
+            // Calculate IELTS band score (adjusted for 13 questions)
+            const bandScore = calculateBandScore(score);
+            document.getElementById('bandScore').textContent = `Band: ${bandScore.toFixed(1)}`;
+
+            // Calculate performance rating
+            const percentage = (score / 13) * 100;
+            let rating, ratingClass;
+            if (score >= 12) {
+                rating = "Excellent!";
+                ratingClass = "excellent";
+            } else if (score >= 10) {
+                rating = "Very Good";
+                ratingClass = "very-good";
+            } else if (score >= 8) {
+                rating = "Good";
+                ratingClass = "good";
+            } else if (score >= 6) {
+                rating = "Fair";
+                ratingClass = "fair";
+            } else {
+                rating = "Poor - Needs Improvement";
+                ratingClass = "poor";
+            }
+            const ratingElement = document.getElementById('performanceRating');
+            ratingElement.textContent = rating;
+            ratingElement.className = `performance-rating ${ratingClass}`;
+
+            // Highlight answers if submitted
+            if (testSubmitted) {
+                highlightAnswers();
+            }
+
+            modal.style.display = 'flex';
+            resultsShown = true;
+            const submitButton = document.getElementById('deliver-button');
+            submitButton.innerHTML = '<i class="fas fa-eye"></i> Show My Results';
+            submitButton.disabled = false;
+        }
+
+        function calculateBandScore(score) {
+            if (score >= 12) return 9.0;
+            if (score >= 11) return 8.5;
+            if (score >= 10) return 8.0;
+            if (score >= 9) return 7.5;
+            if (score >= 8) return 7.0;
+            if (score >= 7) return 6.5;
+            if (score >= 6) return 6.0;
+            if (score >= 5) return 5.5;
+            if (score >= 4) return 5.0;
+            return 0.0;
+        }
+
+        function highlightAnswers() {
+            // Highlight selects (14-19)
+            for (let i = 14; i <= 19; i++) {
+                const select = document.querySelector(`select[name="q${i}"]`);
+                const userAnswer = userAnswers[i];
+                const correctAnswer = correctAnswers[i];
+                select.classList.remove('correct', 'incorrect');
+                if (userAnswer && userAnswer !== 'Not answered') {
+                    select.classList.add(userAnswer === correctAnswer ? 'correct' : 'incorrect');
+                    const feedback = document.createElement('span');
+                    feedback.className = `dropdown-answer ${userAnswer === correctAnswer ? 'correct' : 'incorrect'}`;
+                    feedback.textContent = userAnswer === correctAnswer ? '✓ Correct' : `✗ Correct: ${correctAnswer}`;
+                    if (!select.nextElementSibling || !select.nextElementSibling.classList.contains('dropdown-answer')) {
+                        select.parentNode.appendChild(feedback);
+                    }
+                }
+            }
+
+            // Highlight multi-select 20-21
+            const selected20_21 = Array.from(document.querySelectorAll('input[name="q20_21"]:checked')).map(cb => cb.value);
+            document.querySelectorAll('input[name="q20_21"]').forEach(cb => {
+                cb.classList.remove('correct', 'incorrect');
+                const isCorrect = multiCorrect['q20_21'].includes(cb.value);
+                if (cb.checked) {
+                    cb.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+                const label = cb.nextElementSibling;
+                const feedback = document.createElement('span');
+                feedback.className = `dropdown-answer ${isCorrect ? 'correct' : 'incorrect'}`;
+                feedback.textContent = isCorrect ? '✓ Correct' : '✗ Incorrect';
+                if (!label.nextElementSibling || !label.nextElementSibling.classList.contains('dropdown-answer')) {
+                    label.appendChild(feedback);
+                }
+            });
+
+            // Highlight multi-select 22-23
+            const selected22_23 = Array.from(document.querySelectorAll('input[name="q22_23"]:checked')).map(cb => cb.value);
+            document.querySelectorAll('input[name="q22_23"]').forEach(cb => {
+                cb.classList.remove('correct', 'incorrect');
+                const isCorrect = multiCorrect['q22_23'].includes(cb.value);
+                if (cb.checked) {
+                    cb.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+                const label = cb.nextElementSibling;
+                const feedback = document.createElement('span');
+                feedback.className = `dropdown-answer ${isCorrect ? 'correct' : 'incorrect'}`;
+                feedback.textContent = isCorrect ? '✓ Correct' : '✗ Incorrect';
+                if (!label.nextElementSibling || !label.nextElementSibling.classList.contains('dropdown-answer')) {
+                    label.appendChild(feedback);
+                }
+            });
+
+            // Highlight summary inputs (24-26)
+            for (let i = 24; i <= 26; i++) {
+                const input = document.querySelector(`input[name="q${i}"]`);
+                const userAnswer = userAnswers[i];
+                const correctAnswer = correctAnswers[i];
+                input.classList.remove('correct', 'incorrect');
+                if (userAnswer && userAnswer !== 'Not answered') {
+                    input.classList.add(userAnswer === correctAnswer.toLowerCase() ? 'correct' : 'incorrect');
+                    const feedback = document.createElement('span');
+                    feedback.className = `summary-feedback ${userAnswer === correctAnswer.toLowerCase() ? 'correct' : 'incorrect'}`;
+                    feedback.textContent = userAnswer === correctAnswer.toLowerCase() ? '✓ Correct' : `✗ Correct: ${correctAnswer}`;
+                    if (!input.nextElementSibling || !input.nextElementSibling.classList.contains('summary-feedback')) {
+                        input.parentNode.insertBefore(feedback, input.nextSibling);
+                    }
+                }
+            }
+
+            document.getElementById('answerComparison').style.display = 'block';
+        }
+
+        // Handle manual submission
+        document.getElementById('deliver-button').addEventListener('click', function() {
+            if (resultsShown) {
+                document.getElementById('submissionModal').style.display = 'flex';
+                return;
+            }
+            if (testSubmitted) return;
+            if (confirm('Are you sure you want to submit your test? You won\'t be able to make changes after submission.')) {
+                clearInterval(timerInterval);
+                testSubmitted = true;
+                disableAllInputs();
+                showSubmissionModal('Test Submitted', 'Thank you for completing the test.');
+            }
+        });
+
+        // Close submission modal and show answer comparison
+        document.getElementById('closeSubmission').addEventListener('click', function() {
+            document.getElementById('submissionModal').style.display = 'none';
+            highlightAnswers();
+        });
+
+        // Start the timer
+        const timerInterval = setInterval(updateTimer, 1000);
+
+        // Settings Modal functionality
+        const settingsButton = document.getElementById('settingsButton');
+        const settingsModal = document.getElementById('settingsModal');
+        const settingsClose = document.getElementById('settingsClose');
+
+        settingsButton.addEventListener('click', function() {
+            settingsModal.style.display = 'flex';
+        });
+
+        settingsClose.addEventListener('click', function() {
+            settingsModal.style.display = 'none';
+        });
+
+        window.addEventListener('click', function(event) {
+            if (event.target === settingsModal) {
+                settingsModal.style.display = 'none';
+            }
+            if (event.target === document.getElementById('submissionModal')) {
+                document.getElementById('submissionModal').style.display = 'none';
+            }
+        });
+
+        // Draggable Divider Functionality
+        const divider = document.getElementById('divider');
+        const passageContainer = document.getElementById('passage-container');
+        const questionsContainer = document.getElementById('questions-container');
+        let isDragging = false;
+        let startX, startPassageWidth;
+
+        divider.addEventListener('mousedown', (e) => {
+            isDragging = true;
+            startX = e.clientX;
+            startPassageWidth = parseInt(document.defaultView.getComputedStyle(passageContainer).width, 10);
+            document.body.style.cursor = 'col-resize';
+            document.addEventListener('mousemove', onMouseMove);
+            document.addEventListener('mouseup', onMouseUp);
+            e.preventDefault();
+        });
+
+        function onMouseMove(e) {
+            if (!isDragging) return;
+            const containerWidth = document.querySelector('.test-container').offsetWidth;
+            const newPassageWidth = startPassageWidth + e.clientX - startX;
+            const minWidth = containerWidth * 0.3;
+            const maxWidth = containerWidth * 0.7;
+            if (newPassageWidth >= minWidth && newPassageWidth <= maxWidth) {
+                passageContainer.style.width = `${newPassageWidth}px`;
+            }
+        }
+
+        function onMouseUp() {
+            isDragging = false;
+            document.body.style.cursor = '';
+            document.removeEventListener('mousemove', onMouseMove);
+            document.removeEventListener('mouseup', onMouseUp);
+        }
+
+        // Question navigation functionality
+        document.querySelectorAll('.subQuestion').forEach(button => {
+            button.addEventListener('click', function() {
+                document.querySelectorAll('.subQuestion').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                this.classList.add('active');
+                const questionNumber = parseInt(this.textContent.trim());
+                if (questionNumber >= 14 && questionNumber <= 19) {
+                    document.querySelector('.question:nth-of-type(1)').scrollIntoView({ behavior: 'smooth' });
+                } else if (questionNumber >= 20 && questionNumber <= 21) {
+                    document.querySelector('.question:nth-of-type(2)').scrollIntoView({ behavior: 'smooth' });
+                } else if (questionNumber >= 22 && questionNumber <= 23) {
+                    document.querySelector('.question:nth-of-type(3)').scrollIntoView({ behavior: 'smooth' });
+                } else if (questionNumber >= 24 && questionNumber <= 26) {
+                    document.querySelector('.question:nth-of-type(4)').scrollIntoView({ behavior: 'smooth' });
+                }
+            });
+        });
+
+        // Enhanced Highlighting functionality
+        const highlightToolbar = document.getElementById('highlightToolbar');
+        let selectedText = '';
+        let selectedRange = null;
+        let currentHighlightColor = null;
+
+        document.querySelectorAll('#passageContent, .questions-container').forEach(element => {
+            element.style.userSelect = 'text';
+            element.style.webkitUserSelect = 'text';
+        });
+
+        function handleTextSelection() {
+            const selection = window.getSelection();
+            selectedText = selection.toString().trim();
+            if (selectedText.length > 0 && isTextInContent(selection)) {
+                selectedRange = selection.getRangeAt(0);
+                const rangeRect = selectedRange.getBoundingClientRect();
+                highlightToolbar.style.display = 'block';
+                highlightToolbar.style.top = `${rangeRect.top + window.scrollY - 40}px`;
+                highlightToolbar.style.left = `${rangeRect.left + window.scrollX + (rangeRect.width / 2)}px`;
+            } else {
+                highlightToolbar.style.display = 'none';
+            }
+        }
+
+        function isTextInContent(selection) {
+            if (!selection.rangeCount) return false;
+            const range = selection.getRangeAt(0);
+            const contentAreas = document.querySelectorAll('#passageContent, .question-content');
+            return Array.from(contentAreas).some(area => area.contains(range.commonAncestorContainer));
+        }
+
+        document.addEventListener('mouseup', handleTextSelection);
+
+        document.addEventListener('mousedown', function(e) {
+            if (!highlightToolbar.contains(e.target)) {
+                highlightToolbar.style.display = 'none';
+            }
+        });
+
+        document.querySelectorAll('.highlight-color').forEach(button => {
+            button.addEventListener('click', function() {
+                currentHighlightColor = this.dataset.color;
+                applyHighlight();
+            });
+        });
+
+        function applyHighlight() {
+            if (selectedText.length > 0 && selectedRange) {
+                const hasHighlights = checkForHighlightsInRange(selectedRange);
+                if (hasHighlights) {
+                    removeHighlightsInRange(selectedRange);
+                } else if (currentHighlightColor) {
+                    const span = document.createElement('span');
+                    span.className = `highlight ${currentHighlightColor}`;
+                    selectedRange.surroundContents(span);
+                }
+                window.getSelection().removeAllRanges();
+                highlightToolbar.style.display = 'none';
+            }
+        }
+
+        function checkForHighlightsInRange(range) {
+            const documentFragment = range.cloneContents();
+            const tempDiv = document.createElement('div');
+            tempDiv.appendChild(documentFragment);
+            return tempDiv.querySelector('.highlight') !== null;
+        }
+
+        function removeHighlightsInRange(range) {
+            const documentFragment = range.cloneContents();
+            const tempDiv = document.createElement('div');
+            tempDiv.appendChild(documentFragment);
+            const highlights = tempDiv.querySelectorAll('.highlight');
+            if (highlights.length > 0) {
+                const newRange = range.cloneRange();
+                const fragment = newRange.extractContents();
+                const textFragment = document.createDocumentFragment();
+                extractTextNodes(fragment, textFragment);
+                newRange.insertNode(textFragment);
+            }
+        }
+
+        function extractTextNodes(source, destination) {
+            const walker = document.createTreeWalker(
+                source,
+                NodeFilter.SHOW_TEXT | NodeFilter.SHOW_ELEMENT,
+                null,
+                false
+            );
+            let node;
+            while (node = walker.nextNode()) {
+                if (node.nodeType === Node.TEXT_NODE) {
+                    destination.appendChild(document.createTextNode(node.nodeValue));
+                } else if (!node.classList || !node.classList.contains('highlight')) {
+                    const container = node.cloneNode(false);
+                    extractTextNodes(node, container);
+                    destination.appendChild(container);
+                }
+            }
+        }
+
+        document.querySelector('.highlight-toolbar .remove').addEventListener('click', function() {
+            if (selectedText.length > 0 && selectedRange) {
+                removeHighlightsInRange(selectedRange);
+                window.getSelection().removeAllRanges();
+                highlightToolbar.style.display = 'none';
+            }
+        });
+
+        // Mark questions as attempted when answered
+        document.querySelectorAll('select, input[type="text"], input[type="checkbox"]').forEach(input => {
+            input.addEventListener('change', function() {
+                const questionNumber = parseInt(this.name.replace('q', ''));
+                const questionButton = document.querySelector(`.subQuestion[data-ordernumber="${questionNumber}"]`);
+                if (questionButton && (this.value || this.checked)) {
+                    questionButton.classList.add('attempted');
+                }
+                // For multi, mark both 20/21 and 22/23 if any checked
+                if (this.name === 'q20_21' || this.name === 'q22_23') {
+                    [20,21].forEach(q => {
+                        const btn = document.querySelector(`.subQuestion[data-ordernumber="${q}"]`);
+                        if (btn && document.querySelector(`input[name="${this.name}"]:checked`)) btn.classList.add('attempted');
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>
